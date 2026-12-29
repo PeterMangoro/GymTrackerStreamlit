@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import { AppShell } from "@/components/app-shell";
 import { ThemeProvider } from "@/components/theme-provider";
+import { getCoachStatus } from "@/lib/ai/config";
 
 import "./globals.css";
 
@@ -30,6 +31,8 @@ export const viewport: Viewport = {
 const themeScript = `(function(){try{var t=localStorage.getItem("gymnote-theme");if(t==="navy"){document.documentElement.classList.add("navy");}}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const coach = getCoachStatus();
+
   return (
     <html
       lang="en"
@@ -41,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
-          <AppShell>{children}</AppShell>
+          <AppShell openaiConfigured={coach.configured}>{children}</AppShell>
         </ThemeProvider>
       </body>
     </html>

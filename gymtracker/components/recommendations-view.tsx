@@ -14,7 +14,6 @@ import {
   generateRecommendationsAction,
 } from "@/app/coach-actions";
 import { SimpleBarChart, TrendLineChart } from "@/components/charts";
-import { CoachChat } from "@/components/coach-chat";
 import { PageHeader, Surface, fieldClassName } from "@/components/surface";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -286,8 +285,6 @@ export function RecommendationsView({
           </div>
         </Surface>
       </div>
-
-      <CoachChat openaiConfigured={openaiConfigured} />
 
       <Tabs defaultValue="complete" className="mt-4">
         <TabsList className="w-full">

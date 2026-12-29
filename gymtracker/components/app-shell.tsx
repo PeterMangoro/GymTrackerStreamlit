@@ -13,6 +13,7 @@ import {
   Trophy,
 } from "lucide-react";
 
+import { CoachChatFab } from "@/components/coach-chat";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,13 @@ const NAV_ITEMS = [
   { href: "/recommendations", label: "AI Coach", shortLabel: "Coach", icon: Sparkles },
 ] as const;
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  openaiConfigured,
+}: {
+  children: ReactNode;
+  openaiConfigured: boolean;
+}) {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
 
@@ -87,6 +94,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </div>
       </nav>
+
+      <CoachChatFab openaiConfigured={openaiConfigured} />
     </div>
   );
 }
