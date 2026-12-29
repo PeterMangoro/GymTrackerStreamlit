@@ -22,7 +22,7 @@ export function MuscleRadar({ data }: { data: NamedCount[] }) {
           <PolarGrid stroke="var(--border)" />
           <PolarAngleAxis
             dataKey="name"
-            tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
           />
           <Radar
             dataKey="count"

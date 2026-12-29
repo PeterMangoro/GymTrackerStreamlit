@@ -1,8 +1,15 @@
+"use client";
+
+import { useState } from "react";
+
 import type { HeatmapDay } from "@/lib/analytics";
 import { parseIsoDate } from "@/lib/dates";
 import { formatVolume } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export function VolumeHeatmap({ days }: { days: HeatmapDay[] }) {
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
   if (days.length === 0) {
     return <p className="text-sm text-muted-foreground">No heatmap data yet.</p>;
   }
@@ -14,6 +21,7 @@ export function VolumeHeatmap({ days }: { days: HeatmapDay[] }) {
     ...Array.from({ length: mondayOffset }, () => null),
     ...days,
   ];
+  const selected = days.find((day) => day.date === selectedDate) ?? null;
 
   return (
     <div>
@@ -28,11 +36,21 @@ export function VolumeHeatmap({ days }: { days: HeatmapDay[] }) {
             return <div key={`empty-${index}`} className="aspect-square rounded-md" />;
           }
           const intensity = day.volume / maxVolume;
+          const label = `${day.date}: ${day.workouts} workouts, ${formatVolume(day.volume)}`;
           return (
-            <div
+            <button
               key={day.date}
-              title={`${day.date}: ${day.workouts} workouts, ${formatVolume(day.volume)}`}
-              className="aspect-square rounded-md border border-border"
+              type="button"
+              title={label}
+              aria-label={label}
+              aria-pressed={selectedDate === day.date}
+              onClick={() =>
+                setSelectedDate((current) => (current === day.date ? null : day.date))
+              }
+              className={cn(
+                "aspect-square rounded-md border border-border",
+                selectedDate === day.date && "ring-2 ring-primary ring-offset-1 ring-offset-card",
+              )}
               style={{
                 backgroundColor:
                   day.workouts === 0 && day.volume === 0
@@ -44,7 +62,9 @@ export function VolumeHeatmap({ days }: { days: HeatmapDay[] }) {
         })}
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        Darker orange means higher training volume. Range {days[0].date} to {days[days.length - 1].date}.
+        {selected
+          ? `${selected.date}: ${selected.workouts} workouts, ${formatVolume(selected.volume)}`
+          : `Darker orange means higher training volume. Range ${days[0].date} to ${days[days.length - 1].date}. Tap a day for details.`}
       </p>
     </div>
   );

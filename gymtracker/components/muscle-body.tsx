@@ -44,7 +44,16 @@ function Region({
       stroke={active ? "#F97316" : "rgba(0,0,0,0.12)"}
       strokeWidth={active ? 2 : 0.8}
       className="cursor-pointer"
+      role="button"
+      tabIndex={0}
+      aria-label={`${muscleGroup}${active ? ", selected" : ""}`}
       onClick={() => onSelect(active ? null : muscleGroup)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelect(active ? null : muscleGroup);
+        }
+      }}
     >
       <title>{muscleGroup}</title>
       {children}
@@ -68,47 +77,47 @@ function Silhouette() {
 export function MuscleBody({ recovery, selected, onSelect }: MuscleBodyProps) {
   return (
     <div className="space-y-3">
-      <div className="flex items-end justify-center gap-6">
+      <div className="flex items-end justify-center gap-3 sm:gap-6">
         <div className="text-center">
           <p className="mb-1 text-xs text-muted-foreground">Front</p>
-          <svg viewBox="0 0 120 190" className="h-56 w-32" role="img" aria-label="Front muscle recovery map">
+          <svg viewBox="0 0 120 190" className="h-52 w-[7.5rem] sm:h-56 sm:w-32" role="img" aria-label="Front muscle recovery map">
             <Silhouette />
             <Region muscleGroup="Shoulders" selected={selected} onSelect={onSelect} recovery={recovery}>
-              <ellipse cx="38" cy="46" rx="12" ry="8" />
-              <ellipse cx="82" cy="46" rx="12" ry="8" />
+              <ellipse cx="38" cy="46" rx="16" ry="12" />
+              <ellipse cx="82" cy="46" rx="16" ry="12" />
             </Region>
             <Region muscleGroup="Chest" selected={selected} onSelect={onSelect} recovery={recovery}>
-              <ellipse cx="52" cy="62" rx="10" ry="12" />
-              <ellipse cx="68" cy="62" rx="10" ry="12" />
+              <ellipse cx="52" cy="62" rx="13" ry="15" />
+              <ellipse cx="68" cy="62" rx="13" ry="15" />
             </Region>
             <Region muscleGroup="Arms" selected={selected} onSelect={onSelect} recovery={recovery}>
-              <rect x="26" y="52" width="12" height="36" rx="6" />
-              <rect x="82" y="52" width="12" height="36" rx="6" />
+              <rect x="22" y="48" width="18" height="44" rx="8" />
+              <rect x="80" y="48" width="18" height="44" rx="8" />
             </Region>
             <Region muscleGroup="Legs" selected={selected} onSelect={onSelect} recovery={recovery}>
-              <rect x="47" y="108" width="10" height="66" rx="5" />
-              <rect x="63" y="108" width="10" height="66" rx="5" />
+              <rect x="44" y="104" width="14" height="74" rx="6" />
+              <rect x="62" y="104" width="14" height="74" rx="6" />
             </Region>
           </svg>
         </div>
         <div className="text-center">
           <p className="mb-1 text-xs text-muted-foreground">Back</p>
-          <svg viewBox="0 0 120 190" className="h-56 w-32" role="img" aria-label="Back muscle recovery map">
+          <svg viewBox="0 0 120 190" className="h-52 w-[7.5rem] sm:h-56 sm:w-32" role="img" aria-label="Back muscle recovery map">
             <Silhouette />
             <Region muscleGroup="Shoulders" selected={selected} onSelect={onSelect} recovery={recovery}>
-              <ellipse cx="38" cy="46" rx="12" ry="8" />
-              <ellipse cx="82" cy="46" rx="12" ry="8" />
+              <ellipse cx="38" cy="46" rx="16" ry="12" />
+              <ellipse cx="82" cy="46" rx="16" ry="12" />
             </Region>
             <Region muscleGroup="Back" selected={selected} onSelect={onSelect} recovery={recovery}>
-              <path d="M48 50h24c2 10 2 28 0 42H48c-2-14-2-32 0-42z" />
+              <path d="M46 48h28c3 12 3 32 0 46H46c-3-14-3-34 0-46z" />
             </Region>
             <Region muscleGroup="Arms" selected={selected} onSelect={onSelect} recovery={recovery}>
-              <rect x="26" y="52" width="12" height="36" rx="6" />
-              <rect x="82" y="52" width="12" height="36" rx="6" />
+              <rect x="22" y="48" width="18" height="44" rx="8" />
+              <rect x="80" y="48" width="18" height="44" rx="8" />
             </Region>
             <Region muscleGroup="Legs" selected={selected} onSelect={onSelect} recovery={recovery}>
-              <rect x="47" y="108" width="10" height="66" rx="5" />
-              <rect x="63" y="108" width="10" height="66" rx="5" />
+              <rect x="44" y="104" width="14" height="74" rx="6" />
+              <rect x="62" y="104" width="14" height="74" rx="6" />
             </Region>
           </svg>
         </div>
@@ -122,7 +131,7 @@ export function MuscleBody({ recovery, selected, onSelect }: MuscleBodyProps) {
               onSelect(selected === item.muscleGroup ? null : item.muscleGroup)
             }
             className={cn(
-              "flex items-center justify-between rounded-2xl border border-border px-3 py-2 text-left text-sm",
+              "flex min-h-11 items-center justify-between rounded-2xl border border-border px-3 py-2 text-left text-sm",
               selected === item.muscleGroup && "border-primary bg-primary/10",
             )}
           >

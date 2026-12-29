@@ -6,12 +6,29 @@ import * as schema from "./schema";
 
 config({ path: [".env.local", ".env"], quiet: true });
 
-const connectionString = process.env.DATABASE_URL;
+type Database = ReturnType<typeof createDb>;
 
-if (!connectionString) {
-  throw new Error("DATABASE_URL is not set");
+function createDb() {
+  const connectionString = process.env.DATABASE_URL;
+
+  if (!connectionString) {
+    throw new Error("DATABASE_URL is not set");
+  }
+
+  return drizzle({ client: neon(connectionString), schema });
 }
 
-const sql = neon(connectionString);
+let database: Database | undefined;
 
-export const db = drizzle({ client: sql, schema });
+export function getDb(): Database {
+  database ??= createDb();
+  return database;
+}
+
+export const db: Database = new Proxy({} as Database, {
+  get(_target, property, receiver) {
+    const instance = getDb();
+    const value = Reflect.get(instance, property, receiver);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});

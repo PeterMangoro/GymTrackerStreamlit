@@ -65,6 +65,83 @@ function emptyDraft(latestDate: string) {
   };
 }
 
+type WorkoutDraft = ReturnType<typeof emptyDraft>;
+
+function WorkoutDraftFields({
+  draft,
+  idPrefix,
+  onChange,
+}: {
+  draft: WorkoutDraft;
+  idPrefix: string;
+  onChange: (next: WorkoutDraft) => void;
+}) {
+  return (
+    <div className="grid gap-3">
+      <div className="space-y-1.5">
+        <Label htmlFor={`${idPrefix}-date`}>Date</Label>
+        <Input
+          id={`${idPrefix}-date`}
+          type="date"
+          value={draft.date}
+          onChange={(event) => onChange({ ...draft, date: event.target.value })}
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${idPrefix}-exercise`}>Exercise</Label>
+        <Input
+          id={`${idPrefix}-exercise`}
+          value={draft.exercise}
+          onChange={(event) =>
+            onChange({ ...draft, exercise: event.target.value })
+          }
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${idPrefix}-sets`}>Sets x Reps x Weight</Label>
+        <Input
+          id={`${idPrefix}-sets`}
+          value={draft.setsRepsWeight}
+          onChange={(event) =>
+            onChange({ ...draft, setsRepsWeight: event.target.value })
+          }
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${idPrefix}-muscle`}>Muscle group</Label>
+        <select
+          id={`${idPrefix}-muscle`}
+          className={fieldClassName}
+          value={draft.muscleGroup}
+          onChange={(event) =>
+            onChange({ ...draft, muscleGroup: event.target.value })
+          }
+        >
+          {MUSCLE_OPTIONS.map((muscle) => (
+            <option key={muscle} value={muscle}>
+              {muscle}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`${idPrefix}-rpe`}>RPE</Label>
+        <Input
+          id={`${idPrefix}-rpe`}
+          type="number"
+          min={0}
+          max={10}
+          step={0.5}
+          value={draft.rpe}
+          onChange={(event) =>
+            onChange({ ...draft, rpe: Number(event.target.value) })
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
 export function WorkoutsManager({ workouts, latestDate }: WorkoutsManagerProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -286,7 +363,7 @@ export function WorkoutsManager({ workouts, latestDate }: WorkoutsManagerProps) 
       ) : null}
 
       <Tabs defaultValue="quick">
-        <TabsList>
+        <TabsList className="w-full">
           <TabsTrigger value="quick">Quick Note</TabsTrigger>
           <TabsTrigger value="structured">Structured Form</TabsTrigger>
         </TabsList>
@@ -328,65 +405,119 @@ export function WorkoutsManager({ workouts, latestDate }: WorkoutsManagerProps) 
             </div>
 
             {preview.lines.length > 0 ? (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Exercise</TableHead>
-                    <TableHead>Sets</TableHead>
-                    <TableHead>Muscle</TableHead>
-                    <TableHead>Volume</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+              <>
+                <div className="space-y-3 md:hidden">
                   {preview.lines.map((line, index) => {
                     const lineKey = `${index}:${line.raw}`;
+                    const status = line.error
+                      ? line.error
+                      : line.unresolved
+                        ? "Needs muscle group"
+                        : line.inferredMuscleGroup
+                          ? "Inferred"
+                          : "Ready";
                     return (
-                      <TableRow key={lineKey}>
-                        <TableCell>{line.exercise || "—"}</TableCell>
-                        <TableCell className="font-mono text-xs">
+                      <div
+                        key={lineKey}
+                        className="space-y-2 rounded-2xl border border-border p-3"
+                      >
+                        <p className="font-medium">{line.exercise || "—"}</p>
+                        <p className="font-mono text-xs text-muted-foreground">
                           {line.setsRepsWeight || "—"}
-                        </TableCell>
-                        <TableCell>
-                          {line.unresolved ? (
-                            <select
-                              className={fieldClassName}
-                              value={muscleOverrides[lineKey] ?? ""}
-                              onChange={(event) =>
-                                setMuscleOverrides((current) => ({
-                                  ...current,
-                                  [lineKey]: event.target.value,
-                                }))
-                              }
-                            >
-                              <option value="">Pick muscle</option>
-                              {MUSCLE_OPTIONS.map((muscle) => (
-                                <option key={muscle} value={muscle}>
-                                  {muscle}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            line.muscleGroup
-                          )}
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {formatVolume(line.volume)}
-                        </TableCell>
-                        <TableCell>
-                          {line.error
-                            ? line.error
-                            : line.unresolved
-                              ? "Needs muscle group"
-                              : line.inferredMuscleGroup
-                                ? "Inferred"
-                                : "Ready"}
-                        </TableCell>
-                      </TableRow>
+                        </p>
+                        {line.unresolved ? (
+                          <select
+                            className={fieldClassName}
+                            value={muscleOverrides[lineKey] ?? ""}
+                            onChange={(event) =>
+                              setMuscleOverrides((current) => ({
+                                ...current,
+                                [lineKey]: event.target.value,
+                              }))
+                            }
+                          >
+                            <option value="">Pick muscle</option>
+                            {MUSCLE_OPTIONS.map((muscle) => (
+                              <option key={muscle} value={muscle}>
+                                {muscle}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <p className="text-sm">{line.muscleGroup}</p>
+                        )}
+                        <div className="flex items-center justify-between gap-2 text-sm">
+                          <span className="tabular-nums">
+                            {formatVolume(line.volume)}
+                          </span>
+                          <span className="text-muted-foreground">{status}</span>
+                        </div>
+                      </div>
                     );
                   })}
-                </TableBody>
-              </Table>
+                </div>
+                <div className="hidden md:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Exercise</TableHead>
+                        <TableHead>Sets</TableHead>
+                        <TableHead>Muscle</TableHead>
+                        <TableHead>Volume</TableHead>
+                        <TableHead>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {preview.lines.map((line, index) => {
+                        const lineKey = `${index}:${line.raw}`;
+                        return (
+                          <TableRow key={lineKey}>
+                            <TableCell>{line.exercise || "—"}</TableCell>
+                            <TableCell className="font-mono text-xs">
+                              {line.setsRepsWeight || "—"}
+                            </TableCell>
+                            <TableCell>
+                              {line.unresolved ? (
+                                <select
+                                  className={fieldClassName}
+                                  value={muscleOverrides[lineKey] ?? ""}
+                                  onChange={(event) =>
+                                    setMuscleOverrides((current) => ({
+                                      ...current,
+                                      [lineKey]: event.target.value,
+                                    }))
+                                  }
+                                >
+                                  <option value="">Pick muscle</option>
+                                  {MUSCLE_OPTIONS.map((muscle) => (
+                                    <option key={muscle} value={muscle}>
+                                      {muscle}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                line.muscleGroup
+                              )}
+                            </TableCell>
+                            <TableCell className="tabular-nums">
+                              {formatVolume(line.volume)}
+                            </TableCell>
+                            <TableCell>
+                              {line.error
+                                ? line.error
+                                : line.unresolved
+                                  ? "Needs muscle group"
+                                  : line.inferredMuscleGroup
+                                    ? "Inferred"
+                                    : "Ready"}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              </>
             ) : (
               <p className="text-sm text-muted-foreground">
                 Parsed lines appear here before save.
@@ -547,132 +678,62 @@ export function WorkoutsManager({ workouts, latestDate }: WorkoutsManagerProps) 
         {history.length === 0 ? (
           <p className="text-sm text-muted-foreground">No workouts match these filters.</p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Exercise</TableHead>
-                <TableHead>Sets</TableHead>
-                <TableHead>Muscle</TableHead>
-                <TableHead>RPE</TableHead>
-                <TableHead>Volume</TableHead>
-                <TableHead>Avg weight</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+          <>
+            <div className="space-y-3 md:hidden">
               {pagedHistory.map((workout) => {
                 const editing = editingId === workout.id;
                 return (
-                  <TableRow key={workout.id}>
+                  <div
+                    key={workout.id}
+                    className="space-y-3 rounded-2xl border border-border p-3"
+                  >
                     {editing ? (
                       <>
-                        <TableCell>
-                          <Input
-                            type="date"
-                            value={editDraft.date}
-                            onChange={(event) =>
-                              setEditDraft((current) => ({
-                                ...current,
-                                date: event.target.value,
-                              }))
-                            }
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Input
-                            value={editDraft.exercise}
-                            onChange={(event) =>
-                              setEditDraft((current) => ({
-                                ...current,
-                                exercise: event.target.value,
-                              }))
-                            }
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Input
-                            value={editDraft.setsRepsWeight}
-                            onChange={(event) =>
-                              setEditDraft((current) => ({
-                                ...current,
-                                setsRepsWeight: event.target.value,
-                              }))
-                            }
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <select
-                            className={fieldClassName}
-                            value={editDraft.muscleGroup}
-                            onChange={(event) =>
-                              setEditDraft((current) => ({
-                                ...current,
-                                muscleGroup: event.target.value,
-                              }))
-                            }
+                        <WorkoutDraftFields
+                          draft={editDraft}
+                          idPrefix={`mobile-edit-${workout.id}`}
+                          onChange={setEditDraft}
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            onClick={() => void saveEdit()}
                           >
-                            {MUSCLE_OPTIONS.map((muscle) => (
-                              <option key={muscle} value={muscle}>
-                                {muscle}
-                              </option>
-                            ))}
-                          </select>
-                        </TableCell>
-                        <TableCell>
-                          <Input
-                            type="number"
-                            min={0}
-                            max={10}
-                            step={0.5}
-                            value={editDraft.rpe}
-                            onChange={(event) =>
-                              setEditDraft((current) => ({
-                                ...current,
-                                rpe: Number(event.target.value),
-                              }))
-                            }
-                          />
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {formatVolume(workout.totalVolume)}
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {formatNumber(workout.avgWeight)}
-                        </TableCell>
-                        <TableCell className="space-x-1">
-                          <Button type="button" size="sm" onClick={() => void saveEdit()}>
                             Save
                           </Button>
                           <Button
                             type="button"
-                            size="sm"
                             variant="outline"
                             onClick={() => setEditingId(null)}
                           >
                             Cancel
                           </Button>
-                        </TableCell>
+                        </div>
                       </>
                     ) : (
                       <>
-                        <TableCell className="tabular-nums">{workout.date}</TableCell>
-                        <TableCell>{workout.exercise}</TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {workout.setsRepsWeight}
-                        </TableCell>
-                        <TableCell>{workout.muscleGroup}</TableCell>
-                        <TableCell className="tabular-nums">{workout.rpe}</TableCell>
-                        <TableCell className="tabular-nums">
-                          {formatVolume(workout.totalVolume)}
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {formatNumber(workout.avgWeight)}
-                        </TableCell>
-                        <TableCell className="space-x-1">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="font-medium">{workout.exercise}</p>
+                            <p className="text-xs text-muted-foreground tabular-nums">
+                              {workout.date}
+                            </p>
+                          </div>
+                          <p className="text-sm tabular-nums">
+                            {formatVolume(workout.totalVolume)}
+                          </p>
+                        </div>
+                        <p className="font-mono text-xs">{workout.setsRepsWeight}</p>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                          <span>{workout.muscleGroup}</span>
+                          <span className="tabular-nums">RPE {workout.rpe}</span>
+                          <span className="tabular-nums">
+                            Avg {formatNumber(workout.avgWeight)}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
                           <Button
                             type="button"
-                            size="sm"
                             variant="outline"
                             onClick={() => {
                               setEditingId(workout.id ?? null);
@@ -689,20 +750,179 @@ export function WorkoutsManager({ workouts, latestDate }: WorkoutsManagerProps) 
                           </Button>
                           <Button
                             type="button"
-                            size="sm"
                             variant="destructive"
-                            onClick={() => workout.id && void removeWorkout(workout.id)}
+                            onClick={() =>
+                              workout.id && void removeWorkout(workout.id)
+                            }
                           >
                             Delete
                           </Button>
-                        </TableCell>
+                        </div>
                       </>
                     )}
-                  </TableRow>
+                  </div>
                 );
               })}
-            </TableBody>
-          </Table>
+            </div>
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Exercise</TableHead>
+                    <TableHead>Sets</TableHead>
+                    <TableHead>Muscle</TableHead>
+                    <TableHead>RPE</TableHead>
+                    <TableHead>Volume</TableHead>
+                    <TableHead>Avg weight</TableHead>
+                    <TableHead />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pagedHistory.map((workout) => {
+                    const editing = editingId === workout.id;
+                    return (
+                      <TableRow key={workout.id}>
+                        {editing ? (
+                          <>
+                            <TableCell>
+                              <Input
+                                type="date"
+                                value={editDraft.date}
+                                onChange={(event) =>
+                                  setEditDraft((current) => ({
+                                    ...current,
+                                    date: event.target.value,
+                                  }))
+                                }
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <Input
+                                value={editDraft.exercise}
+                                onChange={(event) =>
+                                  setEditDraft((current) => ({
+                                    ...current,
+                                    exercise: event.target.value,
+                                  }))
+                                }
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <Input
+                                value={editDraft.setsRepsWeight}
+                                onChange={(event) =>
+                                  setEditDraft((current) => ({
+                                    ...current,
+                                    setsRepsWeight: event.target.value,
+                                  }))
+                                }
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <select
+                                className={fieldClassName}
+                                value={editDraft.muscleGroup}
+                                onChange={(event) =>
+                                  setEditDraft((current) => ({
+                                    ...current,
+                                    muscleGroup: event.target.value,
+                                  }))
+                                }
+                              >
+                                {MUSCLE_OPTIONS.map((muscle) => (
+                                  <option key={muscle} value={muscle}>
+                                    {muscle}
+                                  </option>
+                                ))}
+                              </select>
+                            </TableCell>
+                            <TableCell>
+                              <Input
+                                type="number"
+                                min={0}
+                                max={10}
+                                step={0.5}
+                                value={editDraft.rpe}
+                                onChange={(event) =>
+                                  setEditDraft((current) => ({
+                                    ...current,
+                                    rpe: Number(event.target.value),
+                                  }))
+                                }
+                              />
+                            </TableCell>
+                            <TableCell className="tabular-nums">
+                              {formatVolume(workout.totalVolume)}
+                            </TableCell>
+                            <TableCell className="tabular-nums">
+                              {formatNumber(workout.avgWeight)}
+                            </TableCell>
+                            <TableCell className="space-x-1">
+                              <Button type="button" size="sm" onClick={() => void saveEdit()}>
+                                Save
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setEditingId(null)}
+                              >
+                                Cancel
+                              </Button>
+                            </TableCell>
+                          </>
+                        ) : (
+                          <>
+                            <TableCell className="tabular-nums">{workout.date}</TableCell>
+                            <TableCell>{workout.exercise}</TableCell>
+                            <TableCell className="font-mono text-xs">
+                              {workout.setsRepsWeight}
+                            </TableCell>
+                            <TableCell>{workout.muscleGroup}</TableCell>
+                            <TableCell className="tabular-nums">{workout.rpe}</TableCell>
+                            <TableCell className="tabular-nums">
+                              {formatVolume(workout.totalVolume)}
+                            </TableCell>
+                            <TableCell className="tabular-nums">
+                              {formatNumber(workout.avgWeight)}
+                            </TableCell>
+                            <TableCell className="space-x-1">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setEditingId(workout.id ?? null);
+                                  setEditDraft({
+                                    date: workout.date,
+                                    exercise: workout.exercise,
+                                    setsRepsWeight: workout.setsRepsWeight,
+                                    rpe: workout.rpe,
+                                    muscleGroup: workout.muscleGroup,
+                                  });
+                                }}
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => workout.id && void removeWorkout(workout.id)}
+                              >
+                                Delete
+                              </Button>
+                            </TableCell>
+                          </>
+                        )}
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </>
         )}
         {history.length > 0 ? (
           <TablePagination

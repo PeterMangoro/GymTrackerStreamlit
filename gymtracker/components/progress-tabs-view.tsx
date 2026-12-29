@@ -70,7 +70,7 @@ export function ProgressTabsView({
       />
 
       <Tabs value={tab} onValueChange={changeTab}>
-        <TabsList>
+        <TabsList className="w-full">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="exercises">Exercises</TabsTrigger>
         </TabsList>

@@ -180,7 +180,7 @@ export function RecommendationsView({
                 max={10}
                 value={count}
                 onChange={(event) => setCount(Number(event.target.value))}
-                className="w-full accent-primary"
+                className="h-11 w-full accent-primary md:h-8"
               />
             </div>
             <Button
@@ -290,7 +290,7 @@ export function RecommendationsView({
       <CoachChat openaiConfigured={openaiConfigured} />
 
       <Tabs defaultValue="complete" className="mt-4">
-        <TabsList className="h-auto flex-wrap">
+        <TabsList className="w-full">
           <TabsTrigger value="complete">Complete Workouts</TabsTrigger>
           <TabsTrigger value="patterns">Training Patterns</TabsTrigger>
           <TabsTrigger value="preferences">Exercise Preferences</TabsTrigger>
@@ -327,7 +327,7 @@ export function RecommendationsView({
                 step={5}
                 value={duration}
                 onChange={(event) => setDuration(Number(event.target.value))}
-                className="w-full accent-primary"
+                className="h-11 w-full accent-primary md:h-8"
               />
             </div>
             <Button

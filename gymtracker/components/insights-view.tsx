@@ -106,7 +106,7 @@ export function InsightsView({ snapshot }: { snapshot: AnalyticsSnapshot }) {
       />
 
       <Tabs defaultValue="balance">
-        <TabsList className="h-auto flex-wrap">
+        <TabsList className="w-full">
           <TabsTrigger value="balance">Progress & Balance</TabsTrigger>
           <TabsTrigger value="prs">Set & Rep PRs</TabsTrigger>
           <TabsTrigger value="weekly">Weekly/Monthly</TabsTrigger>

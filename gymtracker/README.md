@@ -29,6 +29,8 @@ OPENAI_MODEL=gpt-6.3-astra
 
 `DATABASE_URL` is used by the app. Drizzle migrations prefer `DATABASE_URL_UNPOOLED`, then fall back to `DATABASE_URL`. `OPENAI_API_KEY` stays on the server. If it is missing, AI Coach shows a setup error and does not generate plans or start chat. `OPENAI_MODEL` is optional and defaults to `gpt-6.3-astra`.
 
+On Vercel, set `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and `OPENAI_API_KEY` for Production and Preview. The Next.js build reads `DATABASE_URL` while collecting page data and prerendering cached queries.
+
 Run migrations and seed the 86 rows from [`../workouts.csv`](../workouts.csv):
 
 ```bash

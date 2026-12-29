@@ -103,7 +103,7 @@ export function CoachChat({ openaiConfigured }: { openaiConfigured: boolean }) {
         </p>
       </div>
 
-      <div className="max-h-[28rem] space-y-3 overflow-y-auto rounded-2xl border border-border bg-muted/30 p-3">
+      <div className="max-h-[min(28rem,calc(100dvh-18rem))] space-y-3 overflow-y-auto rounded-2xl border border-border bg-muted/30 p-3">
         {messages.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Try “How recovered am I?”, “Recommend a pull session”, or “Log bench
@@ -150,10 +150,10 @@ export function CoachChat({ openaiConfigured }: { openaiConfigured: boolean }) {
                         ? `: ${JSON.stringify(part.input)}`
                         : "?"}
                     </p>
-                    <div className="mt-2 flex gap-2">
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                       <Button
                         type="button"
-                        size="sm"
+                        className="w-full sm:w-auto"
                         onClick={() =>
                           addToolApprovalResponse({
                             id: part.approval.id,
@@ -165,8 +165,8 @@ export function CoachChat({ openaiConfigured }: { openaiConfigured: boolean }) {
                       </Button>
                       <Button
                         type="button"
-                        size="sm"
                         variant="outline"
+                        className="w-full sm:w-auto"
                         onClick={() =>
                           addToolApprovalResponse({
                             id: part.approval.id,
@@ -217,7 +217,11 @@ export function CoachChat({ openaiConfigured }: { openaiConfigured: boolean }) {
           placeholder="Ask the coach or log a workout..."
           disabled={busy}
         />
-        <Button type="submit" disabled={busy || input.trim().length === 0}>
+        <Button
+          type="submit"
+          className="w-full sm:w-auto"
+          disabled={busy || input.trim().length === 0}
+        >
           {busy ? "Working..." : "Send"}
         </Button>
       </form>
