@@ -4,19 +4,19 @@ overview: Convert the Streamlit gym tracker into the Next.js 16 app in `gymtrack
 todos:
   - id: phase-1-neon-drizzle
     content: "Phase 1: Create Neon gymtracker project, add Drizzle schema (workouts, saved_workout_plans, recommendation_history), run migrations, seed workouts.csv, and wire cached queries + Server Actions"
-    status: pending
+    status: completed
   - id: phase-2-data-analytics
     content: "Phase 2: Port & fix sets/reps/weight parser, Quick Note parser, muscle expansion, and analytics engine in TypeScript with unit tests"
-    status: pending
+    status: completed
   - id: phase-3-shell-workouts-dashboard
     content: "Phase 3: Build GymNote+ Clean Studio shell (Light/Deep-Navy toggle + pill nav), welcome page, workouts (Quick Note + Structured Form + edit/delete + CSV export), and dashboard (goal ring, radar, muscle body SVG, heatmap)"
-    status: pending
+    status: completed
   - id: phase-4-analytics-pages
     content: "Phase 4: Implement exercises (1M-All & PR/1RM/Volume/Reps violet chart), progress tracking, and insights pages"
-    status: pending
+    status: completed
   - id: phase-5-recommendations
     content: "Phase 5: Port & fix ML and complete-workout recommenders to TypeScript with unit tests and build persisted AI Coach page (saved plans + recommendation history)"
-    status: pending
+    status: completed
   - id: phase-6-docs-verify
     content: "Phase 6: Update gymtracker README, run lint/tests/production build, and verify all 7 routes in both Light and Deep-Navy modes in the browser"
     status: pending
